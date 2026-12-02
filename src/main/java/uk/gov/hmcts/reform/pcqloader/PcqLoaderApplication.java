@@ -1,9 +1,7 @@
 package uk.gov.hmcts.reform.pcqloader;
 
-import com.microsoft.applicationinsights.TelemetryClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
@@ -20,21 +18,13 @@ import uk.gov.hmcts.reform.pcqloader.utils.PcqLoaderConstants;
 @Slf4j
 public class PcqLoaderApplication implements ApplicationRunner {
 
-    private final TelemetryClient client;
-
     private final PcqLoaderComponent pcqLoaderComponent;
-
-    private final int waitPeriod;
 
     @Autowired
     public PcqLoaderApplication(
-        TelemetryClient client,
-        PcqLoaderComponent pcqLoaderComponent,
-        @Value("${telemetry.wait.period:10000}") int waitPeriod
+        PcqLoaderComponent pcqLoaderComponent
     ) {
-        this.client = client;
         this.pcqLoaderComponent = pcqLoaderComponent;
-        this.waitPeriod = waitPeriod;
     }
 
     @Override
@@ -53,15 +43,8 @@ public class PcqLoaderApplication implements ApplicationRunner {
             //To have stack trace of this exception as we are catching the exception
             // stack trace will not be logged by azure
             log.error("Error executing Pcq Loader", e);
-        } finally {
-            client.flush();
-            waitTelemetryGracefulPeriod();
         }
 
-    }
-
-    private void waitTelemetryGracefulPeriod() throws InterruptedException {
-        Thread.sleep(waitPeriod);
     }
 
     public static void main(String[] args) {
