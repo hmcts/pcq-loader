@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.pcqloader;
 
 
-import com.microsoft.applicationinsights.TelemetryClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,9 +22,6 @@ class PcqLoaderApplicationTest {
     private PcqLoaderApplication testPcqLoaderApplication;
 
     @Mock
-    private TelemetryClient client;
-
-    @Mock
     private PcqLoaderComponent pcqLoaderComponent;
 
     private static final int TEST_WAIT_PERIOD = 10_000;
@@ -33,9 +29,7 @@ class PcqLoaderApplicationTest {
     @BeforeEach
     void setUp() {
         testPcqLoaderApplication = new PcqLoaderApplication(
-            client,
-            pcqLoaderComponent,
-            TEST_WAIT_PERIOD
+            pcqLoaderComponent
         );
     }
 
@@ -43,7 +37,6 @@ class PcqLoaderApplicationTest {
     void testApplicationExecuted() throws Exception {
         testPcqLoaderApplication.run(null);
         verify(pcqLoaderComponent, times(1)).execute();
-        verify(client, times(1)).flush();
     }
 
     @Test
